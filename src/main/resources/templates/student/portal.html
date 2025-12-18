@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Portal - AttendMind</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="/css/style.css" rel="stylesheet">
+</head>
+
+<body>
+    <nav class="navbar navbar-expand-lg navbar-light bg-light">
+        <div class="container">
+            <a class="navbar-brand fw-bold text-primary" href="/">
+                <i class="fas fa-qrcode me-2"></i>AttendMind
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/student">Student Portal</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/admin">Admin Portal</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="row">
+            <div class="col-12">
+                <h2 class="mb-4">
+                    <i class="fas fa-user-graduate me-2"></i>Student Portal
+                </h2>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0"><i class="fas fa-search me-2"></i>Find Student</h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="studentSearchForm">
+                            <div class="mb-3">
+                                <label for="studentId" class="form-label">Student ID</label>
+                                <input type="number" class="form-control" id="studentId"
+                                    placeholder="Enter your student ID" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-search me-2"></i>Search
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card mb-4">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>Instructions</h5>
+                    </div>
+                    <div class="card-body">
+                        <ol class="mb-0">
+                            <li>Enter your Student ID in the form</li>
+                            <li>Click "Search" to load your dashboard</li>
+                            <li>Generate your QR code for attendance</li>
+                            <li>Show the QR code to your instructor</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="studentDashboard" class="d-none">
+            <div class="row">
+                <div class="col-12">
+                    <h3 class="mb-4">Student Dashboard</h3>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-8">
+                    <div class="card mb-4">
+                        <div class="card-header bg-success text-white">
+                            <h5 class="mb-0"><i class="fas fa-chart-bar me-2"></i>Attendance Statistics</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <p><strong>Name:</strong> <span id="studentName">-</span></p>
+                                    <p><strong>Roll Number:</strong> <span id="rollNumber">-</span></p>
+                                </div>
+                                <div class="col-md-6">
+                                    <p><strong>Total Classes:</strong> <span id="totalClasses">-</span></p>
+                                    <p><strong>Present Classes:</strong> <span id="presentClasses">-</span></p>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <h4 class="mb-2">Attendance Percentage</h4>
+                                    <h2 id="attendancePercentage" class="attendance-good">-</h2>
+                                </div>
+                                <div class="col-md-6">
+                                    <h4 class="mb-2">Safe Leaves</h4>
+                                    <h2 id="safeLeaves" class="text-info">-</h2>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card">
+                        <div class="card-header bg-warning text-dark">
+                            <h5 class="mb-0"><i class="fas fa-qrcode me-2"></i>QR Code</h5>
+                        </div>
+                        <div class="card-body text-center">
+                            <div id="qrCodeContainer">
+                                <button id="generateQRBtn" class="btn btn-primary">
+                                    <i class="fas fa-qrcode me-2"></i>Generate QR Code
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="errorAlert" class="alert alert-danger d-none" role="alert">
+            <i class="fas fa-exclamation-triangle me-2"></i>
+            <span id="errorMessage"></span>
+        </div>
+    </div>
+
+    <footer class="bg-light text-center py-3 mt-5">
+        <div class="container">
+            <small class="text-muted">AttendMind v1.0 - QR Code Attendance Management System</small>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/js/app.js"></script>
+    <script>
+        let currentStudentId = null;
+
+        document.getElementById('studentSearchForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const studentId = document.getElementById('studentId').value;
+            if (studentId) {
+                currentStudentId = studentId;
+                loadStudentDashboard(studentId);
+            }
+        });
+
+        document.getElementById('generateQRBtn').addEventListener('click', function () {
+            if (currentStudentId) {
+                generateQRCode(currentStudentId);
+            }
+        });
+
+        function loadStudentDashboard(studentId) {
+            fetch(`/api/student/${studentId}/dashboard`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        displayStudentDashboard(data.data);
+                        hideError();
+                    } else {
+                        showError(data.message);
+                    }
+                })
+                .catch(error => {
+                    showError('Failed to load student dashboard: ' + error.message);
+                });
+        }
+
+        function generateQRCode(studentId) {
+            fetch(`/api/student/${studentId}/qr`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        displayQRCode(data.data);
+                        hideError();
+                    } else {
+                        showError(data.message);
+                    }
+                })
+                .catch(error => {
+                    showError('Failed to generate QR code: ' + error.message);
+                });
+        }
+
+        function displayStudentDashboard(dashboard) {
+            document.getElementById('studentName').textContent = dashboard.name;
+            document.getElementById('rollNumber').textContent = dashboard.rollNumber;
+            document.getElementById('totalClasses').textContent = dashboard.totalClasses;
+            document.getElementById('presentClasses').textContent = dashboard.presentClasses;
+
+            const percentage = dashboard.attendancePercentage.toFixed(1) + '%';
+            const percentageElement = document.getElementById('attendancePercentage');
+            percentageElement.textContent = percentage;
+
+            // Color coding for attendance percentage
+            percentageElement.className = '';
+            if (dashboard.attendancePercentage >= 75) {
+                percentageElement.classList.add('attendance-good');
+            } else if (dashboard.attendancePercentage >= 60) {
+                percentageElement.classList.add('attendance-warning');
+            } else {
+                percentageElement.classList.add('attendance-danger');
+            }
+
+            document.getElementById('safeLeaves').textContent = dashboard.safeLeaves;
+            document.getElementById('studentDashboard').classList.remove('d-none');
+        }
+
+        function displayQRCode(qrCodeBase64) {
+            const qrContainer = document.getElementById('qrCodeContainer');
+            qrContainer.innerHTML = `
+                <img src="data:image/png;base64,${qrCodeBase64}" 
+                     class="img-fluid mb-3" 
+                     style="max-width: 200px; border: 2px solid #dee2e6; border-radius: 8px;" 
+                     alt="QR Code">
+                <br>
+                <button id="generateQRBtn" class="btn btn-primary btn-sm">
+                    <i class="fas fa-sync-alt me-2"></i>Regenerate
+                </button>
+            `;
+
+            // Re-attach event listener
+            document.getElementById('generateQRBtn').addEventListener('click', function () {
+                if (currentStudentId) {
+                    generateQRCode(currentStudentId);
+                }
+            });
+        }
+
+        function showError(message) {
+            document.getElementById('errorMessage').textContent = message;
+            document.getElementById('errorAlert').classList.remove('d-none');
+        }
+
+        function hideError() {
+            document.getElementById('errorAlert').classList.add('d-none');
+        }
+    </script>
+</body>
+
+</html>
